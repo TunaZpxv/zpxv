@@ -28,7 +28,7 @@ print(f'{best:.2f}|{out}')
 "
 }
 
-printf "%-14s | %-12s | %-12s | %-10s | %s\n" "Benchmark" "Zpxv (ms)" "Rust (ms)" "Oran" "Cikti"
+printf "%-14s | %-12s | %-12s | %-10s | %s\n" "Benchmark" "Zpxv (ms)" "Rust (ms)" "Ratio" "Output"
 printf -- "---------------|--------------|--------------|------------|----------\n"
 
 for name in sieve mandelbrot fib; do

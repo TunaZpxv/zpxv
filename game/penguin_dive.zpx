@@ -180,7 +180,7 @@ fn spawn_bubble(bubbles: &mut [Bubble; MAX_BUBBLES], x: f32, y: f32, size: i32) 
 }
 
 fn main() {
-    gfx_init(960, 540, "Zpxv - Penguen Dalis (Penguin Dive)")
+    gfx_init(960, 540, "Zpxv - Penguin Dive")
 
     var p = Penguin {
         x: 210.0,
@@ -417,8 +417,8 @@ fn main() {
 
         // Minimal pixel HUD
         gfx_rect(6, 5, 92, 14, 8, 14, 42, 160)
-        gfx_text_i64("SKOR: ", score, 10, 7, 10, 240, 250, 255)
-        gfx_text_i64("SURE: ", time_left as i64, 256, 7, 10, 126, 242, 212)
+        gfx_text_i64("SCORE: ", score, 10, 7, 10, 240, 250, 255)
+        gfx_text_i64("TIME: ", time_left as i64, 256, 7, 10, 126, 242, 212)
 
         if combo > 1 {
             gfx_text_i64("x", combo, 104, 7, 10, 250, 204, 21)
@@ -434,9 +434,9 @@ fn main() {
 
         if game_over {
             gfx_rect(68, 58, 184, 60, 8, 14, 42, 220)
-            gfx_text("OYUN BITTI!", 116, 68, 14, 126, 242, 212, 255)
-            gfx_text_i64("TOPLAM SKOR: ", score, 104, 88, 10, 248, 250, 252)
-            gfx_text("Tekrar: [R] veya [SPACE]", 94, 103, 8, 148, 163, 184, 255)
+            gfx_text("GAME OVER!", 118, 68, 14, 126, 242, 212, 255)
+            gfx_text_i64("FINAL SCORE: ", score, 106, 88, 10, 248, 250, 252)
+            gfx_text("Restart: [R] or [SPACE]", 94, 103, 8, 148, 163, 184, 255)
         }
 
         gfx_end()

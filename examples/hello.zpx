@@ -1,6 +1,6 @@
 fn main() {
     let name = "Zpxv"
-    print("Merhaba, Penguen Dunyasi!")
+    print("Hello, Penguin World!")
     print(name)
 
     var sum = 0

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 140" width="420" height="140">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 150" width="620" height="150">
   <defs>
     <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0f1e54"/>
@@ -11,16 +11,16 @@
   </defs>
 
   <!-- Rounded Ocean Card -->
-  <rect x="4" y="4" width="412" height="132" rx="22" fill="url(#bgGrad)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2"/>
+  <rect x="4" y="4" width="612" height="142" rx="22" fill="url(#bgGrad)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2"/>
 
   <!-- Subtle Underwater Bubbles -->
   <rect x="28" y="28" width="6" height="6" rx="1" fill="#93c5fd" fill-opacity="0.35"/>
-  <rect x="378" y="24" width="8" height="8" rx="1" fill="#7ef2d4" fill-opacity="0.35"/>
-  <rect x="355" y="102" width="5" height="5" rx="1" fill="#93c5fd" fill-opacity="0.25"/>
-  <rect x="132" y="22" width="5" height="5" rx="1" fill="#7ef2d4" fill-opacity="0.4"/>
+  <rect x="576" y="24" width="8" height="8" rx="1" fill="#7ef2d4" fill-opacity="0.35"/>
+  <rect x="556" y="110" width="5" height="5" rx="1" fill="#93c5fd" fill-opacity="0.25"/>
+  <rect x="148" y="22" width="5" height="5" rx="1" fill="#7ef2d4" fill-opacity="0.4"/>
 
   <!-- Pixel-Art Swimming Penguin Mascot -->
-  <g transform="translate(36, 26) scale(5)">
+  <g transform="translate(38, 30) scale(5.2)">
     <!-- Back & Head (Deep Navy-Black) -->
     <rect x="5" y="1" width="6" height="1" fill="#111827"/>
     <rect x="4" y="2" width="8" height="2" fill="#111827"/>
@@ -55,7 +55,7 @@
     <rect x="16" y="5" width="1" height="1" fill="#0f172a"/>
   </g>
 
-  <!-- Title & Tagline -->
-  <text x="155" y="72" font-family="'SF Mono', 'JetBrains Mono', 'Fira Code', monospace" font-size="44" font-weight="800" fill="url(#textGrad)" letter-spacing="-1">Zpxv</text>
-  <text x="157" y="99" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="500" fill="#cbd5e1">Rust hızında, öğrenmesi kolay, penguen güçlü dil (.zpx)</text>
+  <!-- Title & Tagline (comfortably inside 620px card) -->
+  <text x="178" y="76" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="800" fill="url(#textGrad)" letter-spacing="-0.5">Zpxv</text>
+  <text x="178" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="500" fill="#cbd5e1">Simple syntax. Rust-level speed. (.zpx)</text>
 </svg>
