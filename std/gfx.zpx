@@ -1,0 +1,39 @@
+extern fn gfx_init(win_w: i32, win_h: i32, title: str)
+extern fn gfx_close()
+extern fn gfx_should_close() -> bool
+extern fn gfx_begin()
+extern fn gfx_end()
+
+extern fn gfx_clear(r: i32, g: i32, b: i32)
+extern fn gfx_rect(x: i32, y: i32, w: i32, h: i32, r: i32, g: i32, b: i32, a: i32)
+extern fn gfx_circle(x: i32, y: i32, radius: f32, r: i32, g: i32, b: i32, a: i32)
+extern fn gfx_line(x1: i32, y1: i32, x2: i32, y2: i32, r: i32, g: i32, b: i32, a: i32)
+extern fn gfx_text(text: str, x: i32, y: i32, size: i32, r: i32, g: i32, b: i32, a: i32)
+extern fn gfx_text_i64(prefix: str, val: i64, x: i32, y: i32, size: i32, r: i32, g: i32, b: i32)
+
+extern fn gfx_dt() -> f32
+extern fn gfx_time() -> f64
+extern fn gfx_key_down(key: i32) -> bool
+extern fn gfx_key_pressed(key: i32) -> bool
+extern fn gfx_mouse_x() -> f32
+extern fn gfx_mouse_y() -> f32
+extern fn gfx_mouse_down(button: i32) -> bool
+extern fn gfx_rand_f32() -> f32
+extern fn gfx_screenshot(path: str)
+extern fn gfx_auto_screenshot() -> bool
+
+const SCREEN_W: i32 = 320
+const SCREEN_H: i32 = 180
+
+const KEY_SPACE: i32 = 32
+const KEY_ENTER: i32 = 257
+const KEY_RIGHT: i32 = 262
+const KEY_LEFT: i32 = 263
+const KEY_DOWN: i32 = 264
+const KEY_UP: i32 = 265
+const KEY_A: i32 = 65
+const KEY_D: i32 = 68
+const KEY_R: i32 = 82
+const KEY_S: i32 = 83
+const KEY_W: i32 = 87
+const KEY_LEFT_SHIFT: i32 = 340

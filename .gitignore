@@ -1,0 +1,12 @@
+# Compiled binaries and build artifacts
+*.o
+*.out
+*.c.tmp
+*.dSYM/
+compiler/target/
+benchmarks/bin/
+game/penguin_dive
+examples/hello
+examples/fibonacci
+examples/structs
+.DS_Store

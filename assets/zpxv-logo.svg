@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 140" width="420" height="140">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f1e54"/>
+      <stop offset="100%" stop-color="#1b3a8a"/>
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7ef2d4"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Ocean Card -->
+  <rect x="4" y="4" width="412" height="132" rx="22" fill="url(#bgGrad)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2"/>
+
+  <!-- Subtle Underwater Bubbles -->
+  <rect x="28" y="28" width="6" height="6" rx="1" fill="#93c5fd" fill-opacity="0.35"/>
+  <rect x="378" y="24" width="8" height="8" rx="1" fill="#7ef2d4" fill-opacity="0.35"/>
+  <rect x="355" y="102" width="5" height="5" rx="1" fill="#93c5fd" fill-opacity="0.25"/>
+  <rect x="132" y="22" width="5" height="5" rx="1" fill="#7ef2d4" fill-opacity="0.4"/>
+
+  <!-- Pixel-Art Swimming Penguin Mascot -->
+  <g transform="translate(36, 26) scale(5)">
+    <!-- Back & Head (Deep Navy-Black) -->
+    <rect x="5" y="1" width="6" height="1" fill="#111827"/>
+    <rect x="4" y="2" width="8" height="2" fill="#111827"/>
+    <rect x="3" y="4" width="10" height="4" fill="#111827"/>
+    <rect x="3" y="8" width="9" height="4" fill="#111827"/>
+    <rect x="4" y="12" width="7" height="2" fill="#111827"/>
+    <!-- Tail -->
+    <rect x="2" y="10" width="1" height="2" fill="#1f2937"/>
+    <!-- White Belly & Face Patch -->
+    <rect x="7" y="3" width="4" height="3" fill="#f8fafc"/>
+    <rect x="6" y="6" width="6" height="5" fill="#f8fafc"/>
+    <rect x="6" y="11" width="4" height="2" fill="#f8fafc"/>
+    <!-- Cute Eye -->
+    <rect x="9" y="3" width="1" height="1" fill="#0f172a"/>
+    <rect x="9" y="3" width="0.5" height="0.5" fill="#ffffff"/>
+    <!-- Rosy Cheek -->
+    <rect x="8" y="5" width="1" height="1" fill="#fda4af"/>
+    <!-- Orange Beak -->
+    <rect x="12" y="4" width="2" height="1" fill="#fb923c"/>
+    <rect x="12" y="5" width="1" height="1" fill="#f97316"/>
+    <!-- Flipper -->
+    <rect x="4" y="7" width="3" height="2" fill="#1e293b"/>
+    <rect x="3" y="8" width="2" height="2" fill="#334155"/>
+    <!-- Feet -->
+    <rect x="5" y="14" width="2" height="1" fill="#f97316"/>
+    <rect x="9" y="14" width="2" height="1" fill="#f97316"/>
+    <!-- Little Mint Fish Ahead -->
+    <rect x="16" y="5" width="3" height="2" fill="#5eead4"/>
+    <rect x="16" y="7" width="3" height="1" fill="#f8fafc"/>
+    <rect x="19" y="5" width="1" height="1" fill="#5eead4"/>
+    <rect x="19" y="7" width="1" height="1" fill="#5eead4"/>
+    <rect x="16" y="5" width="1" height="1" fill="#0f172a"/>
+  </g>
+
+  <!-- Title & Tagline -->
+  <text x="155" y="72" font-family="'SF Mono', 'JetBrains Mono', 'Fira Code', monospace" font-size="44" font-weight="800" fill="url(#textGrad)" letter-spacing="-1">Zpxv</text>
+  <text x="157" y="99" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="500" fill="#cbd5e1">Rust hızında, öğrenmesi kolay, penguen güçlü dil (.zpx)</text>
+</svg>

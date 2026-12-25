@@ -1,0 +1,23 @@
+extern fn sin(x: f64) -> f64
+extern fn cos(x: f64) -> f64
+extern fn sqrt(x: f64) -> f64
+extern fn atan2(y: f64, x: f64) -> f64
+extern fn fabs(x: f64) -> f64
+extern fn floor(x: f64) -> f64
+
+fn clamp_f32(v: f32, lo: f32, hi: f32) -> f32 {
+    if v < lo {
+        return lo
+    }
+    if v > hi {
+        return hi
+    }
+    return v
+}
+
+fn abs_f32(v: f32) -> f32 {
+    if v < 0.0 {
+        return -v
+    }
+    return v
+}

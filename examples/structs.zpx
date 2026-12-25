@@ -1,0 +1,20 @@
+struct Penguin {
+    x: f32,
+    y: f32,
+    vx: f32,
+    vy: f32,
+}
+
+fn swim(p: &mut Penguin, dt: f32) {
+    p.x += p.vx * dt
+    p.y += p.vy * dt
+}
+
+fn main() {
+    var p = Penguin { x: 10.0, y: 20.0, vx: 60.0, vy: -15.0 }
+    for step in 0..10 {
+        swim(&mut p, 0.1)
+    }
+    print(p.x)
+    print(p.y)
+}

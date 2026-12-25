@@ -1,0 +1,452 @@
+import "std/gfx.zpx"
+import "std/math.zpx"
+
+const MAX_FISH: i32 = 10
+const MAX_BUBBLES: i32 = 36
+const MAX_SPECKS: i32 = 28
+
+struct Penguin {
+    x: f32,
+    y: f32,
+    vx: f32,
+    vy: f32,
+    facing: i32,
+    dash_cd: f32,
+    dash_timer: f32,
+    flap_phase: f32,
+}
+
+struct Fish {
+    x: f32,
+    y: f32,
+    vx: f32,
+    vy: f32,
+    facing: i32,
+    golden: bool,
+    wobble: f32,
+}
+
+struct Bubble {
+    x: f32,
+    y: f32,
+    vy: f32,
+    life: f32,
+    size: i32,
+}
+
+struct Speck {
+    x: f32,
+    y: f32,
+    speed: f32,
+    size: i32,
+    alpha: i32,
+}
+
+fn p_rect(cx: i32, cy: i32, facing: i32, ox: i32, oy: i32, w: i32, h: i32, r: i32, g: i32, b: i32) {
+    if facing >= 0 {
+        gfx_rect(cx + ox, cy + oy, w, h, r, g, b, 255)
+    } else {
+        gfx_rect(cx - ox - w, cy + oy, w, h, r, g, b, 255)
+    }
+}
+
+fn draw_ocean_bg() {
+    // Deep blue vertical pixel-art gradient matching reference aesthetic
+    let bands: i32 = 36
+    let band_h: i32 = 5
+    for i in 0..bands {
+        let t = (i as f32) / ((bands - 1) as f32)
+        let r = (26.0 - t * 16.0) as i32
+        let g = (52.0 - t * 34.0) as i32
+        let b = (132.0 - t * 72.0) as i32
+        gfx_rect(0, i * band_h, SCREEN_W, band_h, r, g, b, 255)
+    }
+
+    // Subtle dark seabed silhouettes at bottom
+    gfx_rect(0, 169, SCREEN_W, 11, 10, 16, 48, 255)
+    gfx_rect(25, 164, 52, 6, 12, 19, 54, 255)
+    gfx_rect(36, 160, 28, 5, 12, 19, 54, 255)
+    gfx_rect(145, 162, 74, 8, 11, 18, 52, 255)
+    gfx_rect(162, 157, 40, 6, 11, 18, 52, 255)
+    gfx_rect(255, 165, 55, 6, 12, 19, 54, 255)
+}
+
+fn draw_penguin(p: &Penguin) {
+    let cx = p.x as i32
+    let cy = p.y as i32
+    let f = p.facing
+    var flap: i32 = 0
+    if sin(p.flap_phase as f64) > 0.0 {
+        flap = 1
+    }
+
+    // Swimming horizontal pixel-art penguin
+    // Dark navy-black body & head
+    p_rect(cx, cy, f, -9, -4, 14, 7, 18, 26, 46)
+    p_rect(cx, cy, f, -7, -6, 10, 2, 24, 34, 58)
+    p_rect(cx, cy, f, 3, -7, 7, 7, 18, 26, 46)
+    p_rect(cx, cy, f, 4, -8, 5, 2, 24, 34, 58)
+
+    // Tail
+    p_rect(cx, cy, f, -12, -3, 3, 3, 28, 38, 66)
+    p_rect(cx, cy, f, -13, -4, 2, 2, 28, 38, 66)
+
+    // White belly & face patch
+    p_rect(cx, cy, f, -6, 0, 12, 4, 242, 247, 255)
+    p_rect(cx, cy, f, -4, 3, 9, 2, 224, 234, 250)
+    p_rect(cx, cy, f, 5, -5, 5, 5, 242, 247, 255)
+
+    // Eye & rosy cheek
+    p_rect(cx, cy, f, 7, -5, 2, 2, 15, 23, 42)
+    p_rect(cx, cy, f, 8, -5, 1, 1, 255, 255, 255)
+    p_rect(cx, cy, f, 6, -2, 2, 1, 252, 165, 165)
+
+    // Orange beak
+    p_rect(cx, cy, f, 10, -3, 4, 2, 251, 146, 60)
+    p_rect(cx, cy, f, 11, -2, 2, 1, 234, 88, 12)
+
+    // Animated flipper
+    p_rect(cx, cy, f, -1, -1 + flap, 5, 3, 38, 52, 88)
+    p_rect(cx, cy, f, -3, 1 + flap, 3, 2, 51, 68, 112)
+
+    // Orange feet kicking behind
+    p_rect(cx, cy, f, -12, 1 - flap, 3, 2, 249, 115, 22)
+    p_rect(cx, cy, f, -10, 3 + flap, 2, 1, 234, 88, 12)
+}
+
+fn draw_fish(fish: &Fish) {
+    let cx = fish.x as i32
+    let cy = fish.y as i32
+    let f = fish.facing
+
+    if fish.golden {
+        // Rare golden fish
+        p_rect(cx, cy, f, -5, -2, 10, 3, 250, 204, 21)
+        p_rect(cx, cy, f, -4, 1, 8, 1, 254, 249, 195)
+        p_rect(cx, cy, f, 3, -1, 1, 1, 15, 23, 42)
+        // Forked tail
+        p_rect(cx, cy, f, -7, -3, 2, 1, 250, 204, 21)
+        p_rect(cx, cy, f, -6, -1, 2, 1, 234, 179, 8)
+        p_rect(cx, cy, f, -7, 1, 2, 1, 250, 204, 21)
+    } else {
+        // Mint-teal fish matching reference image
+        p_rect(cx, cy, f, -5, -2, 10, 3, 88, 218, 185)
+        p_rect(cx, cy, f, -4, 1, 8, 1, 240, 250, 255)
+        // Stripes & eye
+        p_rect(cx, cy, f, 0, -2, 1, 2, 45, 135, 125)
+        p_rect(cx, cy, f, -2, -2, 1, 2, 45, 135, 125)
+        p_rect(cx, cy, f, 3, -1, 1, 1, 15, 23, 42)
+        // Forked tail
+        p_rect(cx, cy, f, -7, -3, 2, 1, 88, 218, 185)
+        p_rect(cx, cy, f, -6, -1, 2, 1, 64, 185, 160)
+        p_rect(cx, cy, f, -7, 1, 2, 1, 88, 218, 185)
+    }
+}
+
+fn spawn_fish(fish: &mut Fish, from_edge: bool) {
+    var dir: i32 = -1
+    if gfx_rand_f32() > 0.5 {
+        dir = 1
+    }
+    fish.facing = dir
+    if from_edge {
+        if dir > 0 {
+            fish.x = -12.0
+        } else {
+            fish.x = (SCREEN_W as f32) + 12.0
+        }
+    } else {
+        fish.x = 24.0 + gfx_rand_f32() * ((SCREEN_W - 48) as f32)
+    }
+    fish.y = 26.0 + gfx_rand_f32() * 124.0
+    let speed = 26.0 + gfx_rand_f32() * 24.0
+    fish.vx = (dir as f32) * speed
+    fish.vy = (gfx_rand_f32() - 0.5) * 14.0
+    fish.golden = gfx_rand_f32() > 0.84
+    fish.wobble = gfx_rand_f32() * 6.28
+}
+
+fn spawn_bubble(bubbles: &mut [Bubble; MAX_BUBBLES], x: f32, y: f32, size: i32) {
+    for i in 0..MAX_BUBBLES {
+        if bubbles[i].life <= 0.0 {
+            bubbles[i].x = x + (gfx_rand_f32() - 0.5) * 6.0
+            bubbles[i].y = y + (gfx_rand_f32() - 0.5) * 6.0
+            bubbles[i].vy = -18.0 - gfx_rand_f32() * 24.0
+            bubbles[i].life = 0.7 + gfx_rand_f32() * 0.8
+            bubbles[i].size = size
+            return
+        }
+    }
+}
+
+fn main() {
+    gfx_init(960, 540, "Zpxv - Penguen Dalis (Penguin Dive)")
+
+    var p = Penguin {
+        x: 210.0,
+        y: 96.0,
+        vx: -20.0,
+        vy: 0.0,
+        facing: -1,
+        dash_cd: 0.0,
+        dash_timer: 0.0,
+        flap_phase: 0.0,
+    }
+
+    var fishes: [Fish; MAX_FISH] = [Fish {
+        x: 0.0, y: 0.0, vx: 0.0, vy: 0.0, facing: 1, golden: false, wobble: 0.0
+    }; MAX_FISH]
+
+    for i in 0..MAX_FISH {
+        spawn_fish(&mut fishes[i], false)
+    }
+    // Position first fish visibly near penguin for lively start
+    fishes[0].x = 148.0
+    fishes[0].y = 74.0
+    fishes[0].vx = -28.0
+    fishes[0].facing = -1
+    fishes[0].golden = false
+
+    var bubbles: [Bubble; MAX_BUBBLES] = [Bubble {
+        x: 0.0, y: 0.0, vy: 0.0, life: 0.0, size: 1
+    }; MAX_BUBBLES]
+
+    var specks: [Speck; MAX_SPECKS] = [Speck {
+        x: 0.0, y: 0.0, speed: 4.0, size: 1, alpha: 60
+    }; MAX_SPECKS]
+
+    for i in 0..MAX_SPECKS {
+        specks[i].x = gfx_rand_f32() * (SCREEN_W as f32)
+        specks[i].y = gfx_rand_f32() * (SCREEN_H as f32)
+        specks[i].speed = 3.0 + gfx_rand_f32() * 6.0
+        specks[i].size = 1
+        if gfx_rand_f32() > 0.7 {
+            specks[i].size = 2
+        }
+        specks[i].alpha = 40 + ((gfx_rand_f32() * 70.0) as i32)
+    }
+
+    var score: i64 = 0
+    var combo: i64 = 0
+    var combo_timer: f32 = 0.0
+    var time_left: f32 = 60.0
+    var game_over = false
+    var frame_count: i32 = 0
+    var bubble_accum: f32 = 0.0
+
+    while !gfx_should_close() {
+        let dt = gfx_dt()
+        frame_count += 1
+
+        // Ambient underwater specks
+        for i in 0..MAX_SPECKS {
+            specks[i].y -= specks[i].speed * dt
+            if specks[i].y < -2.0 {
+                specks[i].y = (SCREEN_H as f32) + 2.0
+                specks[i].x = gfx_rand_f32() * (SCREEN_W as f32)
+            }
+        }
+
+        // Update bubbles
+        for i in 0..MAX_BUBBLES {
+            if bubbles[i].life > 0.0 {
+                bubbles[i].y += bubbles[i].vy * dt
+                bubbles[i].life -= dt
+            }
+        }
+
+        if !game_over {
+            time_left -= dt
+            if time_left <= 0.0 {
+                time_left = 0.0
+                game_over = true
+            }
+
+            if combo_timer > 0.0 {
+                combo_timer -= dt
+                if combo_timer <= 0.0 {
+                    combo = 0
+                }
+            }
+
+            // Input
+            var ix: f32 = 0.0
+            var iy: f32 = 0.0
+            if gfx_key_down(KEY_LEFT) || gfx_key_down(KEY_A) { ix -= 1.0 }
+            if gfx_key_down(KEY_RIGHT) || gfx_key_down(KEY_D) { ix += 1.0 }
+            if gfx_key_down(KEY_UP) || gfx_key_down(KEY_W) { iy -= 1.0 }
+            if gfx_key_down(KEY_DOWN) || gfx_key_down(KEY_S) { iy += 1.0 }
+
+            if gfx_mouse_down(0) {
+                let dx = gfx_mouse_x() - p.x
+                let dy = gfx_mouse_y() - p.y
+                let dist = sqrt((dx * dx + dy * dy) as f64) as f32
+                if dist > 4.0 {
+                    ix = dx / dist
+                    iy = dy / dist
+                }
+            }
+
+            // Dash
+            if p.dash_cd > 0.0 { p.dash_cd -= dt }
+            if p.dash_timer > 0.0 { p.dash_timer -= dt }
+
+            if (gfx_key_pressed(KEY_SPACE) || gfx_key_pressed(KEY_LEFT_SHIFT)) && p.dash_cd <= 0.0 {
+                p.dash_timer = 0.22
+                p.dash_cd = 0.9
+                var dir_x: f32 = p.facing as f32
+                if ix != 0.0 {
+                    dir_x = ix
+                }
+                p.vx += dir_x * 185.0
+                p.vy += iy * 140.0
+                for b in 0..6 {
+                    spawn_bubble(&mut bubbles, p.x - (p.facing as f32) * 10.0, p.y, 2)
+                }
+            }
+
+            var accel: f32 = 290.0
+            if p.dash_timer > 0.0 {
+                accel = 420.0
+            }
+            p.vx += ix * accel * dt
+            p.vy += iy * accel * dt
+
+            // Water drag
+            let drag: f32 = 1.0 - 3.2 * dt
+            p.vx *= drag
+            p.vy *= drag
+
+            p.x += p.vx * dt
+            p.y += p.vy * dt
+
+            if p.vx > 8.0 { p.facing = 1 }
+            if p.vx < -8.0 { p.facing = -1 }
+
+            p.x = clamp_f32(p.x, 14.0, (SCREEN_W - 14) as f32)
+            p.y = clamp_f32(p.y, 18.0, (SCREEN_H - 18) as f32)
+
+            let speed = sqrt((p.vx * p.vx + p.vy * p.vy) as f64) as f32
+            p.flap_phase += dt * (5.0 + speed * 0.1)
+
+            bubble_accum += dt * (1.5 + speed * 0.05)
+            if bubble_accum >= 1.0 {
+                bubble_accum = 0.0
+                spawn_bubble(&mut bubbles, p.x - (p.facing as f32) * 10.0, p.y, 1)
+            }
+
+            // Update fishes & check catch
+            for i in 0..MAX_FISH {
+                fishes[i].wobble += dt * 4.5
+                let dx = fishes[i].x - p.x
+                let dy = fishes[i].y - p.y
+                let dist = sqrt((dx * dx + dy * dy) as f64) as f32
+
+                // Flee slightly when penguin gets close
+                if dist < 52.0 && dist > 1.0 {
+                    fishes[i].vx += (dx / dist) * 65.0 * dt
+                    fishes[i].vy += (dy / dist) * 45.0 * dt
+                }
+
+                fishes[i].x += fishes[i].vx * dt
+                fishes[i].y += (fishes[i].vy + (sin(fishes[i].wobble as f64) as f32) * 8.0) * dt
+                fishes[i].y = clamp_f32(fishes[i].y, 20.0, (SCREEN_H - 22) as f32)
+
+                if fishes[i].vx > 2.0 { fishes[i].facing = 1 }
+                if fishes[i].vx < -2.0 { fishes[i].facing = -1 }
+
+                // Catch collision
+                if dist < 14.0 {
+                    combo += 1
+                    combo_timer = 3.0
+                    var base: i64 = 10
+                    var bonus_t: f32 = 1.5
+                    if fishes[i].golden {
+                        base = 50
+                        bonus_t = 4.0
+                    }
+                    score += base * combo
+                    time_left = clamp_f32(time_left + bonus_t, 0.0, 99.0)
+                    for b in 0..5 {
+                        spawn_bubble(&mut bubbles, fishes[i].x, fishes[i].y, 2)
+                    }
+                    spawn_fish(&mut fishes[i], true)
+                } else if fishes[i].x < -20.0 || fishes[i].x > ((SCREEN_W + 20) as f32) {
+                    spawn_fish(&mut fishes[i], true)
+                }
+            }
+        } else {
+            if gfx_key_pressed(KEY_R) || gfx_key_pressed(KEY_SPACE) {
+                score = 0
+                combo = 0
+                time_left = 60.0
+                game_over = false
+                p.x = 160.0
+                p.y = 90.0
+                p.vx = 0.0
+                p.vy = 0.0
+                for i in 0..MAX_FISH {
+                    spawn_fish(&mut fishes[i], false)
+                }
+            }
+        }
+
+        // Render
+        gfx_begin()
+        draw_ocean_bg()
+
+        // Underwater specks
+        for i in 0..MAX_SPECKS {
+            gfx_rect(specks[i].x as i32, specks[i].y as i32, specks[i].size, specks[i].size, 147, 197, 253, specks[i].alpha)
+        }
+
+        // Bubbles
+        for i in 0..MAX_BUBBLES {
+            if bubbles[i].life > 0.0 {
+                gfx_rect(bubbles[i].x as i32, bubbles[i].y as i32, bubbles[i].size, bubbles[i].size, 186, 230, 253, 180)
+            }
+        }
+
+        // Fishes
+        for i in 0..MAX_FISH {
+            draw_fish(&fishes[i])
+        }
+
+        // Penguin
+        draw_penguin(&p)
+
+        // Minimal pixel HUD
+        gfx_rect(6, 5, 92, 14, 8, 14, 42, 160)
+        gfx_text_i64("SKOR: ", score, 10, 7, 10, 240, 250, 255)
+        gfx_text_i64("SURE: ", time_left as i64, 256, 7, 10, 126, 242, 212)
+
+        if combo > 1 {
+            gfx_text_i64("x", combo, 104, 7, 10, 250, 204, 21)
+        }
+
+        // Dash bar
+        var dash_ready: f32 = 1.0
+        if p.dash_cd > 0.0 {
+            dash_ready = 1.0 - (p.dash_cd / 0.9)
+        }
+        gfx_rect(10, 172, 40, 3, 15, 23, 58, 200)
+        gfx_rect(10, 172, (40.0 * dash_ready) as i32, 3, 94, 234, 212, 255)
+
+        if game_over {
+            gfx_rect(68, 58, 184, 60, 8, 14, 42, 220)
+            gfx_text("OYUN BITTI!", 116, 68, 14, 126, 242, 212, 255)
+            gfx_text_i64("TOPLAM SKOR: ", score, 104, 88, 10, 248, 250, 252)
+            gfx_text("Tekrar: [R] veya [SPACE]", 94, 103, 8, 148, 163, 184, 255)
+        }
+
+        gfx_end()
+
+        if frame_count == 18 {
+            if gfx_auto_screenshot() {
+                break
+            }
+        }
+    }
+
+    gfx_close()
+}

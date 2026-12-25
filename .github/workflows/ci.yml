@@ -1,0 +1,25 @@
+name: Zpxv CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run compiler unit tests
+        working-directory: compiler
+        run: cargo test
+      - name: Build compiler (release)
+        working-directory: compiler
+        run: cargo build --release
+      - name: Run Zpxv examples
+        run: |
+          ./compiler/target/release/zpxv run examples/hello.zpx
+          ./compiler/target/release/zpxv run examples/fibonacci.zpx
+          ./compiler/target/release/zpxv run examples/structs.zpx

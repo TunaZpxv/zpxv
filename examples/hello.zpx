@@ -1,0 +1,11 @@
+fn main() {
+    let name = "Zpxv"
+    print("Merhaba, Penguen Dunyasi!")
+    print(name)
+
+    var sum = 0
+    for i in 1..11 {
+        sum += i
+    }
+    print(sum)
+}
