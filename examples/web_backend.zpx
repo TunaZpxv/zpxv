@@ -1,0 +1,32 @@
+import "std/http.zpx"
+import "std/sqlite.zpx"
+import "std/os.zpx"
+
+fn main() {
+    db_open("zpxv_app.db")
+    db_exec("CREATE TABLE IF NOT EXISTS info (k TEXT PRIMARY KEY, v TEXT);")
+    db_exec("INSERT OR REPLACE INTO info VALUES ('status', 'ok');")
+
+    let server = http_server_listen(8080)
+    if server < 0 {
+        print("Failed to bind port 8080")
+        return
+    }
+    print("Zpxv REST Backend listening on http://127.0.0.1:8080")
+
+    while true {
+        let client = http_server_accept(server)
+        if client >= 0 {
+            let path = http_req_path(client)
+            if str_eq(path, "/api/health") {
+                let status = db_query_text("SELECT v FROM info WHERE k='status';")
+                http_respond_json(client, 200, "{\"lang\":\"Zpxv\",\"status\":\"ok\"}")
+                print(status)
+            } else {
+                http_respond_html(client, 200, "<h1>Hello from Zpxv v1.0 Web Backend!</h1>")
+            }
+            http_close(client)
+        }
+    }
+    db_close()
+}

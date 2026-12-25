@@ -1,0 +1,10 @@
+extern fn fs_exists(path: str) -> bool
+extern fn fs_read(path: str) -> str
+extern fn fs_write(path: str, content: str) -> bool
+extern fn os_env(name: str) -> str
+extern fn os_sleep_ms(ms: i32)
+
+extern fn str_len(s: str) -> i32
+extern fn str_eq(a: str, b: str) -> bool
+extern fn str_contains(haystack: str, needle: str) -> bool
+extern fn str_concat(a: str, b: str) -> str

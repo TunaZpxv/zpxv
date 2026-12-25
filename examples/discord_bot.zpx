@@ -1,0 +1,17 @@
+import "std/discord.zpx"
+import "std/os.zpx"
+
+fn main() {
+    let token = os_env("DISCORD_BOT_TOKEN")
+    let channel = os_env("DISCORD_CHANNEL_ID")
+    if str_len(token) == 0 || str_len(channel) == 0 {
+        print("Set DISCORD_BOT_TOKEN and DISCORD_CHANNEL_ID to send a real Discord message.")
+        return
+    }
+    let ok = discord_send_message(token, channel, "Hello from Zpxv v1.0 Penguin Bot!")
+    if ok {
+        print("Discord message sent!")
+    } else {
+        print("Failed to send Discord message.")
+    }
+}

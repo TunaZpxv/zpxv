@@ -6,11 +6,16 @@ pub enum TokenKind {
     Float(f64),
     Str(String),
     Bool(bool),
+    Null,
 
     // Keywords
     Fn,
     Extern,
     Struct,
+    Enum,
+    Impl,
+    Match,
+    Static,
     Const,
     Let,
     Var,
@@ -26,6 +31,9 @@ pub enum TokenKind {
     As,
     Mut,
 
+    // Attributes
+    At, // @
+
     // Symbols & Operators
     LParen,
     RParen,
@@ -38,8 +46,14 @@ pub enum TokenKind {
     Semi,
     Dot,
     DotDot,
-    Arrow, // ->
-    Amp,   // &
+    Arrow,    // ->
+    FatArrow, // =>
+    Amp,      // &
+    Pipe,     // |
+    Caret,    // ^
+    Tilde,    // ~
+    Shl,      // <<
+    Shr,      // >>
 
     Plus,
     Minus,
@@ -52,6 +66,12 @@ pub enum TokenKind {
     MinusEq,   // -=
     StarEq,    // *=
     SlashEq,   // /=
+    PercentEq, // %=
+    AmpEq,     // &=
+    PipeEq,    // |=
+    CaretEq,   // ^=
+    ShlEq,     // <<=
+    ShrEq,     // >>=
 
     EqEq,      // ==
     NotEq,     // !=

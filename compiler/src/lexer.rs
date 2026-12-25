@@ -102,6 +102,7 @@ impl Lexer {
                                 Some('n') => s.push('\n'),
                                 Some('t') => s.push('\t'),
                                 Some('r') => s.push('\r'),
+                                Some('0') => s.push('\0'),
                                 Some('\\') => s.push('\\'),
                                 Some('"') => s.push('"'),
                                 Some(other) => {
@@ -121,6 +122,82 @@ impl Lexer {
                     }
                     tokens.push(Token {
                         kind: TokenKind::Str(s),
+                        span: self.span(line, col),
+                    });
+                }
+                '\'' => {
+                    self.advance();
+                    let c = match self.advance() {
+                        Some('\\') => match self.advance() {
+                            Some('n') => '\n',
+                            Some('t') => '\t',
+                            Some('r') => '\r',
+                            Some('0') => '\0',
+                            Some('\\') => '\\',
+                            Some('\'') => '\'',
+                            Some(other) => {
+                                return Err(format!("{}:{}:{}: Unknown char escape '\\{}'", self.file, line, col, other));
+                            }
+                            None => return Err(format!("{}:{}:{}: Unterminated char literal", self.file, line, col)),
+                        },
+                        Some(ch) => ch,
+                        None => return Err(format!("{}:{}:{}: Unterminated char literal", self.file, line, col)),
+                    };
+                    if self.advance() != Some('\'') {
+                        return Err(format!("{}:{}:{}: Expected closing single quote", self.file, line, col));
+                    }
+                    tokens.push(Token {
+                        kind: TokenKind::Int(c as u32 as i64),
+                        span: self.span(line, col),
+                    });
+                }
+                '0' if matches!(self.peek_next(), Some('x') | Some('X')) => {
+                    self.advance();
+                    self.advance();
+                    let mut hex = String::new();
+                    while let Some(d) = self.peek() {
+                        if d.is_ascii_hexdigit() {
+                            hex.push(d);
+                            self.advance();
+                        } else if d == '_' {
+                            self.advance();
+                        } else {
+                            break;
+                        }
+                    }
+                    if hex.is_empty() {
+                        return Err(format!("{}:{}:{}: Invalid hex literal", self.file, line, col));
+                    }
+                    let val = u64::from_str_radix(&hex, 16).map_err(|_| {
+                        format!("{}:{}:{}: Hex literal overflow '0x{}'", self.file, line, col, hex)
+                    })? as i64;
+                    tokens.push(Token {
+                        kind: TokenKind::Int(val),
+                        span: self.span(line, col),
+                    });
+                }
+                '0' if matches!(self.peek_next(), Some('b') | Some('B')) => {
+                    self.advance();
+                    self.advance();
+                    let mut bin = String::new();
+                    while let Some(d) = self.peek() {
+                        if d == '0' || d == '1' {
+                            bin.push(d);
+                            self.advance();
+                        } else if d == '_' {
+                            self.advance();
+                        } else {
+                            break;
+                        }
+                    }
+                    if bin.is_empty() {
+                        return Err(format!("{}:{}:{}: Invalid binary literal", self.file, line, col));
+                    }
+                    let val = u64::from_str_radix(&bin, 2).map_err(|_| {
+                        format!("{}:{}:{}: Binary literal overflow '0b{}'", self.file, line, col, bin)
+                    })? as i64;
+                    tokens.push(Token {
+                        kind: TokenKind::Int(val),
                         span: self.span(line, col),
                     });
                 }
@@ -171,6 +248,10 @@ impl Lexer {
                         "fn" => TokenKind::Fn,
                         "extern" => TokenKind::Extern,
                         "struct" => TokenKind::Struct,
+                        "enum" => TokenKind::Enum,
+                        "impl" => TokenKind::Impl,
+                        "match" => TokenKind::Match,
+                        "static" => TokenKind::Static,
                         "const" => TokenKind::Const,
                         "let" => TokenKind::Let,
                         "var" => TokenKind::Var,
@@ -187,6 +268,7 @@ impl Lexer {
                         "mut" => TokenKind::Mut,
                         "true" => TokenKind::Bool(true),
                         "false" => TokenKind::Bool(false),
+                        "null" => TokenKind::Null,
                         _ => TokenKind::Ident(ident),
                     };
                     tokens.push(Token {
@@ -194,6 +276,7 @@ impl Lexer {
                         span: self.span(line, col),
                     });
                 }
+                '@' => { self.advance(); tokens.push(Token { kind: TokenKind::At, span: self.span(line, col) }); }
                 '(' => { self.advance(); tokens.push(Token { kind: TokenKind::LParen, span: self.span(line, col) }); }
                 ')' => { self.advance(); tokens.push(Token { kind: TokenKind::RParen, span: self.span(line, col) }); }
                 '{' => { self.advance(); tokens.push(Token { kind: TokenKind::LBrace, span: self.span(line, col) }); }
@@ -203,6 +286,7 @@ impl Lexer {
                 ',' => { self.advance(); tokens.push(Token { kind: TokenKind::Comma, span: self.span(line, col) }); }
                 ':' => { self.advance(); tokens.push(Token { kind: TokenKind::Colon, span: self.span(line, col) }); }
                 ';' => { self.advance(); tokens.push(Token { kind: TokenKind::Semi, span: self.span(line, col) }); }
+                '~' => { self.advance(); tokens.push(Token { kind: TokenKind::Tilde, span: self.span(line, col) }); }
                 '.' => {
                     self.advance();
                     if self.peek() == Some('.') {
@@ -251,12 +335,23 @@ impl Lexer {
                         tokens.push(Token { kind: TokenKind::Slash, span: self.span(line, col) });
                     }
                 }
-                '%' => { self.advance(); tokens.push(Token { kind: TokenKind::Percent, span: self.span(line, col) }); }
+                '%' => {
+                    self.advance();
+                    if self.peek() == Some('=') {
+                        self.advance();
+                        tokens.push(Token { kind: TokenKind::PercentEq, span: self.span(line, col) });
+                    } else {
+                        tokens.push(Token { kind: TokenKind::Percent, span: self.span(line, col) });
+                    }
+                }
                 '=' => {
                     self.advance();
                     if self.peek() == Some('=') {
                         self.advance();
                         tokens.push(Token { kind: TokenKind::EqEq, span: self.span(line, col) });
+                    } else if self.peek() == Some('>') {
+                        self.advance();
+                        tokens.push(Token { kind: TokenKind::FatArrow, span: self.span(line, col) });
                     } else {
                         tokens.push(Token { kind: TokenKind::Eq, span: self.span(line, col) });
                     }
@@ -272,7 +367,15 @@ impl Lexer {
                 }
                 '<' => {
                     self.advance();
-                    if self.peek() == Some('=') {
+                    if self.peek() == Some('<') {
+                        self.advance();
+                        if self.peek() == Some('=') {
+                            self.advance();
+                            tokens.push(Token { kind: TokenKind::ShlEq, span: self.span(line, col) });
+                        } else {
+                            tokens.push(Token { kind: TokenKind::Shl, span: self.span(line, col) });
+                        }
+                    } else if self.peek() == Some('=') {
                         self.advance();
                         tokens.push(Token { kind: TokenKind::LtEq, span: self.span(line, col) });
                     } else {
@@ -281,7 +384,15 @@ impl Lexer {
                 }
                 '>' => {
                     self.advance();
-                    if self.peek() == Some('=') {
+                    if self.peek() == Some('>') {
+                        self.advance();
+                        if self.peek() == Some('=') {
+                            self.advance();
+                            tokens.push(Token { kind: TokenKind::ShrEq, span: self.span(line, col) });
+                        } else {
+                            tokens.push(Token { kind: TokenKind::Shr, span: self.span(line, col) });
+                        }
+                    } else if self.peek() == Some('=') {
                         self.advance();
                         tokens.push(Token { kind: TokenKind::GtEq, span: self.span(line, col) });
                     } else {
@@ -293,6 +404,9 @@ impl Lexer {
                     if self.peek() == Some('&') {
                         self.advance();
                         tokens.push(Token { kind: TokenKind::AndAnd, span: self.span(line, col) });
+                    } else if self.peek() == Some('=') {
+                        self.advance();
+                        tokens.push(Token { kind: TokenKind::AmpEq, span: self.span(line, col) });
                     } else {
                         tokens.push(Token { kind: TokenKind::Amp, span: self.span(line, col) });
                     }
@@ -302,8 +416,20 @@ impl Lexer {
                     if self.peek() == Some('|') {
                         self.advance();
                         tokens.push(Token { kind: TokenKind::OrOr, span: self.span(line, col) });
+                    } else if self.peek() == Some('=') {
+                        self.advance();
+                        tokens.push(Token { kind: TokenKind::PipeEq, span: self.span(line, col) });
                     } else {
-                        return Err(format!("{}:{}:{}: Unexpected character '|'", self.file, line, col));
+                        tokens.push(Token { kind: TokenKind::Pipe, span: self.span(line, col) });
+                    }
+                }
+                '^' => {
+                    self.advance();
+                    if self.peek() == Some('=') {
+                        self.advance();
+                        tokens.push(Token { kind: TokenKind::CaretEq, span: self.span(line, col) });
+                    } else {
+                        tokens.push(Token { kind: TokenKind::Caret, span: self.span(line, col) });
                     }
                 }
                 other => {

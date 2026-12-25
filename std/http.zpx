@@ -1,0 +1,8 @@
+extern fn http_get(url: str) -> str
+extern fn http_post_json(url: str, json: str, auth_header: str) -> str
+extern fn http_server_listen(port: i32) -> i32
+extern fn http_server_accept(server_fd: i32) -> i32
+extern fn http_req_path(client_fd: i32) -> str
+extern fn http_respond_json(client_fd: i32, status: i32, json_body: str)
+extern fn http_respond_html(client_fd: i32, status: i32, html_body: str)
+extern fn http_close(fd: i32)

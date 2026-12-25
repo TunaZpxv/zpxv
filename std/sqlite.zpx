@@ -1,0 +1,4 @@
+extern fn db_open(path: str) -> bool
+extern fn db_exec(sql: str) -> bool
+extern fn db_query_text(sql: str) -> str
+extern fn db_close()

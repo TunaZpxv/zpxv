@@ -1,0 +1,1 @@
+extern fn discord_send_message(token: str, channel_id: str, content: str) -> bool
